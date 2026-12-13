@@ -147,7 +147,7 @@ bonusNote:'Задание 3 с пунктами a–c: впишите «3», «a
 mcNote:'Multiple choice: нажмите «+ Multiple choice» и впишите ключ — по одной букве на вопрос, например ABDCA (5 вопросов). Максимум считается сам: число вопросов × баллы за верный. У студента в этой колонке впишите его ответы так же, по букве на вопрос, пропуск — «-». Программа сама посчитает баллы. Можно вписать и сразу число баллов.',
 hwMax:'Домашки: максимум баллов',hwBonus:'Бонус за 100% домашек, %',fail:'Провал, если экзамен ниже, %',exc:'«Отлично», если экзамен от, %',cap:'Иначе потолок итога, %',
 s2:'2. Студенты',imp:'Импорт списка (Excel / CSV)',addS:'+ Студент вручную',openJ:'Открыть JSON',saveJ:'Сохранить JSON',xl:'Скачать Excel',csv:'Скачать CSV',
-mapInfo:'Строк со студентами: {0}. Проверьте, какая колонка за что отвечает.',mMid:'Matrikel',mLast:'Фамилия или полное имя',mFirst:'Имя (если отдельной колонкой)',mHw:'Домашки (баллы)',mItem:'Пункт {0}',none:'— нет —',col:'Колонка {0}',
+mapInfo:'Строк со студентами: {0}. Проверьте, какая колонка за что отвечает.',mMid:'Matrikel',mLast:'Фамилия или полное имя',mFirst:'Имя (если отдельной колонкой)',mHw:'Домашки (баллы)',mEx:'Исключён из экзамена',mItem:'Пункт {0}',none:'— нет —',col:'Колонка {0}',
 impR:'Заменить список',impA:'Добавить / обновить по matrikel',cancel:'Отмена',
 hNo:'№',hName:'ФИО',hMid:'Matrikel',hHw:'ДЗ',hGot:'Баллы',hEp:'Экз. %',hBon:'Бонус',hFin:'Итог %',hOvr:'Ручная %',hSt:'Статус',hNote:'Комментарий',max:'макс',bonusTag:'бонус',answers:'ответы',
 stFail:'провал',stMan:'вручную',stCap:'потолок',
@@ -161,7 +161,7 @@ bonusNote:'Task 3 with parts a–c: enter “3”, “a-c” and the points — 
 mcNote:'Multiple choice: click “+ Multiple choice” and enter the key, one letter per question, e.g. ABDCA (5 questions). The maximum is computed: questions × points per correct. In the student’s cell type their answers the same way, “-” for a blank; the points are computed. You can also type the points directly.',
 hwMax:'Homework: max points',hwBonus:'Bonus for 100% homework, %',fail:'Fail if exam below, %',exc:'Excellent if exam from, %',cap:'Otherwise cap final at, %',
 s2:'2. Students',imp:'Import list (Excel / CSV)',addS:'+ Add student',openJ:'Open JSON',saveJ:'Save JSON',xl:'Download Excel',csv:'Download CSV',
-mapInfo:'{0} student rows. Check which column is which.',mMid:'Matriculation no.',mLast:'Last name or full name',mFirst:'First name (if separate)',mHw:'Homework (points)',mItem:'Item {0}',none:'— none —',col:'Column {0}',
+mapInfo:'{0} student rows. Check which column is which.',mMid:'Matriculation no.',mLast:'Last name or full name',mFirst:'First name (if separate)',mHw:'Homework (points)',mEx:'Excluded from exam',mItem:'Item {0}',none:'— none —',col:'Column {0}',
 impR:'Replace list',impA:'Add / update by matriculation no.',cancel:'Cancel',
 hNo:'#',hName:'Name',hMid:'Matr. no.',hHw:'HW',hGot:'Points',hEp:'Exam %',hBon:'Bonus',hFin:'Final %',hOvr:'Manual %',hSt:'Status',hNote:'Comment',max:'max',bonusTag:'bonus',answers:'answers',
 stFail:'fail',stMan:'manual',stCap:'capped',
@@ -175,7 +175,7 @@ bonusNote:'Aufgabe 3 mit Teilen a–c: „3“, „a-c“ und Punkte eingeben �
 mcNote:'Multiple Choice: „+ Multiple Choice“ klicken und den Schlüssel eintragen, ein Buchstabe pro Frage, z. B. ABDCA (5 Fragen). Das Maximum ergibt sich aus Fragen × Punkte pro richtig. Beim Studierenden die Antworten genauso eintragen, „-“ für leer; die Punkte werden berechnet. Punkte können auch direkt eingetragen werden.',
 hwMax:'Hausaufgaben: max. Punkte',hwBonus:'Bonus bei 100 % Hausaufgaben, %',fail:'Nicht bestanden, wenn Prüfung unter, %',exc:'Sehr gut, wenn Prüfung ab, %',cap:'Sonst Obergrenze Gesamt, %',
 s2:'2. Studierende',imp:'Liste importieren (Excel / CSV)',addS:'+ Manuell hinzufügen',openJ:'JSON öffnen',saveJ:'JSON speichern',xl:'Excel herunterladen',csv:'CSV herunterladen',
-mapInfo:'{0} Zeilen mit Studierenden. Bitte Spaltenzuordnung prüfen.',mMid:'Matrikelnummer',mLast:'Nachname oder voller Name',mFirst:'Vorname (falls separat)',mHw:'Hausaufgaben (Punkte)',mItem:'Aufgabe {0}',none:'— keine —',col:'Spalte {0}',
+mapInfo:'{0} Zeilen mit Studierenden. Bitte Spaltenzuordnung prüfen.',mMid:'Matrikelnummer',mLast:'Nachname oder voller Name',mFirst:'Vorname (falls separat)',mHw:'Hausaufgaben (Punkte)',mEx:'Von Prüfung ausgeschlossen',mItem:'Aufgabe {0}',none:'— keine —',col:'Spalte {0}',
 impR:'Liste ersetzen',impA:'Hinzufügen / nach Matrikelnr. aktualisieren',cancel:'Abbrechen',
 hNo:'Nr.',hName:'Name',hMid:'Matrikelnr.',hHw:'HA',hGot:'Punkte',hEp:'Prüfung %',hBon:'Bonus',hFin:'Gesamt %',hOvr:'Manuell %',hSt:'Status',hNote:'Kommentar',max:'max',bonusTag:'Bonus',answers:'Antworten',
 stFail:'nicht bestanden',stMan:'manuell',stCap:'gedeckelt',
@@ -284,7 +284,7 @@ function setLang(l){
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   render();
-  if(pend)showMap(pend.rows);
+  if(pend)showMap(pend.orig);
 }
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)setLang(b.dataset.l)});
 
@@ -362,12 +362,22 @@ $('file').addEventListener('change',async e=>{
     let rows=[];for(const n of wb.SheetNames)rows=rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));
     rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
     if(!rows.length){alert(t('empty'));return}
-    showMap(rows);
+    pend=null;showMap(rows);
   }catch(err){alert(t('readErr',err.message))}
 });
 function showMap(rows){
-  const hasHdr=!rows[0].some(isMid);
-  const data=hasHdr?rows.slice(1):rows;
+  const orig=rows;
+  // skip a title block: the header is the row right above the first matriculation number
+  const first0=rows.findIndex(r=>r.some(isMid));
+  let hi=-1;
+  if(first0>0){const c=rows[first0-1];if(!c.some(isMid)&&c.filter(x=>String(x).trim()).length>=2)hi=first0-1}
+  else if(first0<0)hi=0;
+  const hasHdr=hi>=0;
+  const data=rows.slice(first0>=0?first0:1);
+  const meta=rows.slice(0,first0>=0?first0:0);
+  const metaVal=re=>{for(const r of meta){const j=r.findIndex(c=>re.test(String(c)));if(j>=0){const v=r.slice(j+1).find(c=>String(c).trim());if(v)return String(v).trim()}}return ''};
+  const course=[metaVal(/course\s*(number|no)|kursnummer/i),metaVal(/course\s*name|kursname|veranstaltung/i)].filter(Boolean).join(' ');
+  rows=hasHdr?[rows[hi],...data]:data;
   const nc=Math.max(...rows.map(r=>r.length));
   const H=[...Array(nc)].map((_,j)=>hasHdr?String(rows[0][j]??'').trim():'');
   const vals=j=>data.map(r=>String(r[j]??'').trim()).filter(Boolean);
@@ -385,18 +395,20 @@ function showMap(rows){
   if(last<0&&textCols.length){last=textCols[0];if(first<0&&textCols[1]===last+1&&!hasHdr)first=textCols[1]}
   if(first===last)first=-1;
   const hw=hasHdr?fh(/^ha$|^hw|homework|hausaufg|домаш|^дз|^dz/):-1;
+  const cNote=hasHdr?fh(/comment|kommentar|коммент|bemerk/):-1;
+  const cEx=hasHdr?fh(/excluded|ausgeschl|исключ/):-1;
   const opts=sel=>`<option value="">${t('none')}</option>`+[...Array(nc).keys()].map(j=>`<option value="${j}"${j===sel?' selected':''}>${esc(label(j))}</option>`).join('');
   const pick=(k,lab,g)=>`<label>${esc(lab)}<select id="m_${k}">${opts(g)}</select></label>`;
-  let html=pick('mid',t('mMid'),mid)+pick('last',t('mLast'),last)+pick('first',t('mFirst'),first)+pick('hw',t('mHw'),hw);
+  let html=pick('mid',t('mMid'),mid)+pick('last',t('mLast'),last)+pick('first',t('mFirst'),first)+pick('hw',t('mHw'),hw)+pick('note',t('hNote'),cNote)+pick('ex',t('mEx'),cEx);
   cfg.items.forEach((it,j)=>{const g=H.findIndex(h=>h&&nrm(h)===nrm(it.id));html+=pick('i'+j,t('mItem',it.id),g)});
   $('mapG').innerHTML=html;
-  $('pendInfo').textContent=t('mapInfo',data.length);
-  pend={rows,data};$('pendBox').hidden=false;
+  $('pendInfo').textContent=(course?course+' — ':'')+t('mapInfo',data.length);
+  pend={orig,data,course};$('pendBox').hidden=false;
 }
 function applyImport(mode){
   if(!pend)return;
   const col=k=>{const el=$('m_'+k);return el&&el.value!==''?+el.value:-1};
-  const cM=col('mid'),cL=col('last'),cF=col('first'),cH=col('hw');
+  const cM=col('mid'),cL=col('last'),cF=col('first'),cH=col('hw'),cN=col('note'),cX=col('ex');
   if(cM<0&&cL<0){alert(t('needCol'));return}
   const out=[];
   for(const r of pend.data){
@@ -405,12 +417,14 @@ function applyImport(mode){
     const name=l&&f?`${l}, ${f}`:(l||f);
     if(!name&&!mid)continue;
     const sc={};cfg.items.forEach((it,j)=>{const v=g(col('i'+j));if(v!=='')sc[it.id]=it.type==='mc'?v.toUpperCase():numv(v)});
-    out.push({name,mid,sc,hw:numv(g(cH)),ovr:null,note:''});
+    const note=[g(cN),g(cX)?t('mEx')+': '+g(cX):''].filter(Boolean).join('; ');
+    out.push({name,mid,sc,hw:numv(g(cH)),ovr:null,note});
   }
+  if(pend.course&&!cfg.name.trim())cfg.name=pend.course;
   if(mode==='replace')S=out;
   else for(const o of out){
     const ex=o.mid?S.find(x=>x.mid===o.mid):null;
-    if(ex){ex.sc=Object.assign(ex.sc||{},o.sc);if(o.hw!==null)ex.hw=o.hw;if(!ex.name)ex.name=o.name}else S.push(o);
+    if(ex){ex.sc=Object.assign(ex.sc||{},o.sc);if(o.hw!==null)ex.hw=o.hw;if(!ex.name)ex.name=o.name;if(o.note&&!ex.note)ex.note=o.note}else S.push(o);
   }
   pend=null;$('pendBox').hidden=true;render();
 }
