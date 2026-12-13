@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Exam grading</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5b6672,#97a3ae);--line:light-dark(#dde3e9,#26303a);--card:light-dark(#f4f6f8,#171f27);--bad:light-dark(#b3261e,#ff8a80);--acc:light-dark(#1f4fd6,#6f95ff);--over:light-dark(#ffd9d6,#5a1d18);--mc:light-dark(#eef3ff,#16223f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5b6672,#97a3ae);--line:light-dark(#dde3e9,#26303a);--card:light-dark(#f4f6f8,#171f27);--bad:light-dark(#b3261e,#ff8a80);--acc:light-dark(#1f4fd6,#6f95ff);--over:light-dark(#ffd9d6,#5a1d18);--mc:light-dark(#eef3ff,#16223f);--hov:light-dark(#f6f8fa,#151c23);--hl:light-dark(#fff6cc,#3a3312)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
@@ -43,12 +43,30 @@ tr.fail td[data-c=fin],tr.fail td[data-c=st]{color:var(--bad)}
 .mcs{display:block;font-size:11px;color:var(--mute);text-align:right}
 .box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--card)}
 .box select{min-width:220px;max-width:320px}
+#sT td:nth-child(-n+3),#sT th:nth-child(-n+3){position:sticky;background:var(--bg);z-index:1}
+#sT th:nth-child(-n+3){z-index:3}
+#sT td:nth-child(1),#sT th:nth-child(1){left:0;width:40px;min-width:40px}
+#sT td:nth-child(2),#sT th:nth-child(2){left:40px;width:236px;min-width:236px}
+#sT td:nth-child(3),#sT th:nth-child(3){left:276px;width:126px;min-width:126px;box-shadow:inset -2px 0 0 var(--line)}
+#sT tbody tr:hover td{background:var(--hov)}
+#sT tbody tr:focus-within td{background:var(--hl)}
+#sT tbody tr:focus-within td:nth-child(1){box-shadow:inset 4px 0 0 var(--acc)}
+.srch{display:flex;gap:12px;align-items:center;margin:0 0 8px}
+#q{width:min(420px,100%);height:40px;font-size:16px;border:2px solid var(--ink);border-radius:10px;padding:0 12px}
+.exbar{display:flex;gap:6px;align-items:end;flex-wrap:wrap}
+.exbar select{max-width:260px}
 </style>
 </head>
 <body>
 <header>
   <h1 data-t="title"></h1>
-  <label class="grid" style="font-size:12px;color:var(--mute)"><span data-t="exam"></span><input id="cname" size="22"></label>
+  <div class="exbar">
+    <label class="grid" style="font-size:12px;color:var(--mute)"><span data-t="exSel"></span><select id="exSel"></select></label>
+    <label class="grid" style="font-size:12px;color:var(--mute)"><span data-t="exName"></span><input id="cname" size="26"></label>
+    <button id="exNew" data-t="exNew"></button>
+    <button id="exTab" data-t="exTab"></button>
+    <button id="exDel" data-t="exDel"></button>
+  </div>
   <div class="kpi"><span data-t="kMax"></span><b id="kMax">0</b></div>
   <div class="kpi"><span data-t="kFail"></span> <span id="kFp"></span>%<b id="kFail">0</b></div>
   <div class="kpi"><span data-t="kExc"></span> <span id="kEp"></span>%<b id="kExc">0</b></div>
@@ -76,6 +94,10 @@ tr.fail td[data-c=fin],tr.fail td[data-c=st]{color:var(--bad)}
   </div>
   <p class="note" data-t="bonusNote"></p>
   <p class="note" data-t="mcNote"></p>
+  <div class="grid box" style="margin-top:0">
+    <label><span data-t="full"></span><input id="full" class="n" type="number" step="any" style="width:100px;font-weight:600"></label>
+    <div class="note" id="fullInfo" style="align-self:center"></div>
+  </div>
   <div class="grid">
     <label><span data-t="hwMax"></span><input id="hwMax" class="n" type="number" step="any"></label>
     <label><span data-t="hwBonus"></span><input id="hwBonus" class="n" type="number" step="any"></label>
@@ -106,6 +128,7 @@ tr.fail td[data-c=fin],tr.fail td[data-c=st]{color:var(--bad)}
       <button id="impC" data-t="cancel"></button>
     </div>
   </div>
+  <div class="srch"><input id="q" type="search" autocomplete="off" spellcheck="false"><span id="qInfo" class="note"></span><span class="note" data-t="qKeys"></span></div>
   <div class="wrapT"><table id="sT"></table></div>
   <p class="note" data-t="foot"></p>
 </section>
@@ -139,51 +162,51 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <script>
 {
 const T={
-ru:{title:'Оценки экзамена',exam:'Экзамен',kMax:'Максимум = 100%',kFail:'Провал ниже',kExc:'«Отлично» от',kN:'Студентов / провалили',pts:'б.',
+ru:{title:'Оценки экзамена',q:'Поиск: имя, фамилия или цифры номера — Enter перейдёт к первой строке',qInfo:'Найдено {0} из {1}',qKeys:'Ctrl+F — к поиску, Esc — очистить',exSel:'Открытый экзамен',exName:'Название',exNew:'+ Новый',exTab:'↗ В новой вкладке',exDel:'Удалить',untitled:'Без названия',delEx:'Удалить экзамен «{0}» со всеми оценками? Если нужен, сначала сохраните JSON.',exam:'Экзамен',kMax:'Максимум = 100%',kFail:'Провал ниже',kExc:'«Отлично» от',kN:'Студентов / провалили',pts:'б.',
 s1:'1. Конфигурация экзамена',cItem:'Пункт',cType:'Тип',cMax:'Макс. баллов',cBonus:'Бонус',cKey:'Ключ ответов (MC)',cPc:'За верный',cPw:'Минус за неверный',
 tPts:'баллы',tMc:'multiple choice',noItems:'Пунктов пока нет — добавьте задание ниже.',
 genTask:'Задание',genParts:'Пункты',genPts:'Баллов за пункт',genAdd:'+ Добавить задание',addItem:'+ Отдельный пункт',addMc:'+ Multiple choice',
 bonusNote:'Задание 3 с пунктами a–c: впишите «3», «a-c» и баллы — появятся 3a, 3b, 3c (баллы потом можно поправить в таблице). Пункты без подпунктов — оставьте поле «Пункты» пустым. Бонусные пункты прибавляются к баллам, но не входят в максимум (100%).',
 mcNote:'Multiple choice: нажмите «+ Multiple choice» и впишите ключ — по одной букве на вопрос, например ABDCA (5 вопросов). Максимум считается сам: число вопросов × баллы за верный. У студента в этой колонке впишите его ответы так же, по букве на вопрос, пропуск — «-». Программа сама посчитает баллы. Можно вписать и сразу число баллов.',
-hwMax:'Домашки: максимум баллов',hwBonus:'Бонус за 100% домашек, %',fail:'Провал, если экзамен ниже, %',exc:'«Отлично», если экзамен от, %',cap:'Иначе потолок итога, %',
+full:'Баллов за 100%',fullInfo:'Всего баллов в пунктах: {0} (из них бонусных {1}). Если поле пустое, 100% = {2}.',hwMax:'Домашки: максимум баллов',hwBonus:'Бонус за 100% домашек, %',fail:'Провал, если экзамен ниже, %',exc:'«Отлично», если экзамен от, %',cap:'Иначе потолок итога, %',
 s2:'2. Студенты',imp:'Импорт списка (Excel / CSV)',addS:'+ Студент вручную',openJ:'Открыть JSON',saveJ:'Сохранить JSON',xl:'Скачать Excel',csv:'Скачать CSV',
 mapInfo:'Строк со студентами: {0}. Проверьте, какая колонка за что отвечает.',mMid:'Matrikel',mLast:'Фамилия или полное имя',mFirst:'Имя (если отдельной колонкой)',mHw:'Домашки (баллы)',mEx:'Исключён из экзамена',mItem:'Пункт {0}',none:'— нет —',col:'Колонка {0}',
 impR:'Заменить список',impA:'Добавить / обновить по matrikel',cancel:'Отмена',
 hNo:'№',hName:'ФИО',hMid:'Matrikel',hHw:'ДЗ',hGot:'Баллы',hEp:'Экз. %',hBon:'Бонус',hFin:'Итог %',hOvr:'Ручная %',hSt:'Статус',hNote:'Комментарий',max:'макс',bonusTag:'бонус',answers:'ответы',
 stFail:'провал',stMan:'вручную',stCap:'потолок',
-foot:'Итог считается сразу. «Ручная %» заменяет расчёт. Розовым — баллы выше максимума пункта. Щелчок по заголовку ФИО, Matrikel или Итог сортирует таблицу. Всё сохраняется в браузере автоматически; для надёжности сохраняйте JSON.',
+foot:'Итог считается сразу. «Ручная %» заменяет расчёт. Розовым — баллы выше максимума пункта. Щелчок по заголовку ФИО, Matrikel или Итог сортирует таблицу. Каждый экзамен хранится в браузере отдельно и сохраняется автоматически; переключайтесь вверху или откройте другой экзамен в новой вкладке. Не открывайте один и тот же экзамен в двух вкладках сразу. Для надёжности сохраняйте JSON.',
 delItem:'Удалить пункт «{0}»? Его баллы у всех студентов тоже пропадут.',delRow:'Удалить строку «{0}»?',replaceJ:'Заменить текущие данные файлом JSON?',needCol:'Укажите колонку matrikel или имени.',empty:'Файл пустой.',notG:'Это не файл оценок.',readErr:'Не удалось прочитать файл: {0}',dup:'Повторяется пункт: {0}',dupGen:'Пункты уже есть: {0}'},
-en:{title:'Exam grading',exam:'Exam',kMax:'Maximum = 100%',kFail:'Fail below',kExc:'Excellent from',kN:'Students / failed',pts:'pts',
+en:{title:'Exam grading',q:'Search: name or digits of the number — Enter jumps to the first row',qInfo:'{0} of {1} shown',qKeys:'Ctrl+F — search, Esc — clear',exSel:'Open exam',exName:'Name',exNew:'+ New',exTab:'↗ In new tab',exDel:'Delete',untitled:'Untitled',delEx:'Delete exam “{0}” with all grades? Save a JSON first if you need it.',exam:'Exam',kMax:'Maximum = 100%',kFail:'Fail below',kExc:'Excellent from',kN:'Students / failed',pts:'pts',
 s1:'1. Exam configuration',cItem:'Item',cType:'Type',cMax:'Max points',cBonus:'Bonus',cKey:'Answer key (MC)',cPc:'Per correct',cPw:'Minus per wrong',
 tPts:'points',tMc:'multiple choice',noItems:'No items yet — add a task below.',
 genTask:'Task',genParts:'Parts',genPts:'Points per part',genAdd:'+ Add task',addItem:'+ Single item',addMc:'+ Multiple choice',
 bonusNote:'Task 3 with parts a–c: enter “3”, “a-c” and the points — you get 3a, 3b, 3c (adjust points in the table afterwards). For a task without parts leave “Parts” empty. Bonus items add to the score but not to the maximum (100%).',
 mcNote:'Multiple choice: click “+ Multiple choice” and enter the key, one letter per question, e.g. ABDCA (5 questions). The maximum is computed: questions × points per correct. In the student’s cell type their answers the same way, “-” for a blank; the points are computed. You can also type the points directly.',
-hwMax:'Homework: max points',hwBonus:'Bonus for 100% homework, %',fail:'Fail if exam below, %',exc:'Excellent if exam from, %',cap:'Otherwise cap final at, %',
+full:'Points for 100%',fullInfo:'Points in all items: {0} (bonus items: {1}). If empty, 100% = {2}.',hwMax:'Homework: max points',hwBonus:'Bonus for 100% homework, %',fail:'Fail if exam below, %',exc:'Excellent if exam from, %',cap:'Otherwise cap final at, %',
 s2:'2. Students',imp:'Import list (Excel / CSV)',addS:'+ Add student',openJ:'Open JSON',saveJ:'Save JSON',xl:'Download Excel',csv:'Download CSV',
 mapInfo:'{0} student rows. Check which column is which.',mMid:'Matriculation no.',mLast:'Last name or full name',mFirst:'First name (if separate)',mHw:'Homework (points)',mEx:'Excluded from exam',mItem:'Item {0}',none:'— none —',col:'Column {0}',
 impR:'Replace list',impA:'Add / update by matriculation no.',cancel:'Cancel',
 hNo:'#',hName:'Name',hMid:'Matr. no.',hHw:'HW',hGot:'Points',hEp:'Exam %',hBon:'Bonus',hFin:'Final %',hOvr:'Manual %',hSt:'Status',hNote:'Comment',max:'max',bonusTag:'bonus',answers:'answers',
 stFail:'fail',stMan:'manual',stCap:'capped',
-foot:'Results update instantly. “Manual %” overrides the computed result. Pink = more points than the item maximum. Click the Name, Matr. no. or Final header to sort. Everything is kept in this browser automatically; save JSON to be safe.',
+foot:'Results update instantly. “Manual %” overrides the computed result. Pink = more points than the item maximum. Click the Name, Matr. no. or Final header to sort. Each exam is kept separately in this browser and saved automatically; switch at the top or open another exam in a new tab. Don’t open the same exam in two tabs at once. Save JSON to be safe.',
 delItem:'Delete item “{0}”? Its points are removed for all students.',delRow:'Delete row “{0}”?',replaceJ:'Replace current data with the JSON file?',needCol:'Choose the matriculation or name column.',empty:'The file is empty.',notG:'This is not a grades file.',readErr:'Could not read the file: {0}',dup:'Duplicate item: {0}',dupGen:'Items already exist: {0}'},
-de:{title:'Prüfungsbewertung',exam:'Prüfung',kMax:'Maximum = 100 %',kFail:'Nicht bestanden unter',kExc:'Sehr gut ab',kN:'Studierende / nicht bestanden',pts:'P.',
+de:{title:'Prüfungsbewertung',q:'Suche: Name oder Ziffern der Nummer — Enter springt zur ersten Zeile',qInfo:'{0} von {1} angezeigt',qKeys:'Strg+F — Suche, Esc — leeren',exSel:'Geöffnete Prüfung',exName:'Name',exNew:'+ Neu',exTab:'↗ In neuem Tab',exDel:'Löschen',untitled:'Ohne Titel',delEx:'Prüfung „{0}“ mit allen Noten löschen? Bei Bedarf vorher JSON speichern.',exam:'Prüfung',kMax:'Maximum = 100 %',kFail:'Nicht bestanden unter',kExc:'Sehr gut ab',kN:'Studierende / nicht bestanden',pts:'P.',
 s1:'1. Prüfungskonfiguration',cItem:'Aufgabe',cType:'Typ',cMax:'Max. Punkte',cBonus:'Bonus',cKey:'Lösungsschlüssel (MC)',cPc:'Pro richtig',cPw:'Abzug pro falsch',
 tPts:'Punkte',tMc:'Multiple Choice',noItems:'Noch keine Aufgaben — unten hinzufügen.',
 genTask:'Aufgabe',genParts:'Teile',genPts:'Punkte je Teil',genAdd:'+ Aufgabe hinzufügen',addItem:'+ Einzelne Aufgabe',addMc:'+ Multiple Choice',
 bonusNote:'Aufgabe 3 mit Teilen a–c: „3“, „a-c“ und Punkte eingeben — es entstehen 3a, 3b, 3c (Punkte danach in der Tabelle anpassen). Ohne Teilaufgaben „Teile“ leer lassen. Bonusaufgaben zählen zur Punktzahl, aber nicht zum Maximum (100 %).',
 mcNote:'Multiple Choice: „+ Multiple Choice“ klicken und den Schlüssel eintragen, ein Buchstabe pro Frage, z. B. ABDCA (5 Fragen). Das Maximum ergibt sich aus Fragen × Punkte pro richtig. Beim Studierenden die Antworten genauso eintragen, „-“ für leer; die Punkte werden berechnet. Punkte können auch direkt eingetragen werden.',
-hwMax:'Hausaufgaben: max. Punkte',hwBonus:'Bonus bei 100 % Hausaufgaben, %',fail:'Nicht bestanden, wenn Prüfung unter, %',exc:'Sehr gut, wenn Prüfung ab, %',cap:'Sonst Obergrenze Gesamt, %',
+full:'Punkte für 100 %',fullInfo:'Punkte aller Aufgaben: {0} (davon Bonus: {1}). Leer lassen: 100 % = {2}.',hwMax:'Hausaufgaben: max. Punkte',hwBonus:'Bonus bei 100 % Hausaufgaben, %',fail:'Nicht bestanden, wenn Prüfung unter, %',exc:'Sehr gut, wenn Prüfung ab, %',cap:'Sonst Obergrenze Gesamt, %',
 s2:'2. Studierende',imp:'Liste importieren (Excel / CSV)',addS:'+ Manuell hinzufügen',openJ:'JSON öffnen',saveJ:'JSON speichern',xl:'Excel herunterladen',csv:'CSV herunterladen',
 mapInfo:'{0} Zeilen mit Studierenden. Bitte Spaltenzuordnung prüfen.',mMid:'Matrikelnummer',mLast:'Nachname oder voller Name',mFirst:'Vorname (falls separat)',mHw:'Hausaufgaben (Punkte)',mEx:'Von Prüfung ausgeschlossen',mItem:'Aufgabe {0}',none:'— keine —',col:'Spalte {0}',
 impR:'Liste ersetzen',impA:'Hinzufügen / nach Matrikelnr. aktualisieren',cancel:'Abbrechen',
 hNo:'Nr.',hName:'Name',hMid:'Matrikelnr.',hHw:'HA',hGot:'Punkte',hEp:'Prüfung %',hBon:'Bonus',hFin:'Gesamt %',hOvr:'Manuell %',hSt:'Status',hNote:'Kommentar',max:'max',bonusTag:'Bonus',answers:'Antworten',
 stFail:'nicht bestanden',stMan:'manuell',stCap:'gedeckelt',
-foot:'Ergebnisse werden sofort berechnet. „Manuell %“ ersetzt das Ergebnis. Rosa = mehr Punkte als das Aufgabenmaximum. Klick auf Name, Matrikelnr. oder Gesamt sortiert. Alles wird automatisch im Browser gespeichert; zur Sicherheit JSON speichern.',
+foot:'Ergebnisse werden sofort berechnet. „Manuell %“ ersetzt das Ergebnis. Rosa = mehr Punkte als das Aufgabenmaximum. Klick auf Name, Matrikelnr. oder Gesamt sortiert. Jede Prüfung wird getrennt im Browser gespeichert; oben wechseln oder eine andere Prüfung in einem neuen Tab öffnen. Dieselbe Prüfung nicht in zwei Tabs gleichzeitig öffnen. Zur Sicherheit JSON speichern.',
 delItem:'Aufgabe „{0}“ löschen? Ihre Punkte werden bei allen Studierenden entfernt.',delRow:'Zeile „{0}“ löschen?',replaceJ:'Aktuelle Daten durch die JSON-Datei ersetzen?',needCol:'Bitte Spalte für Matrikelnummer oder Name wählen.',empty:'Die Datei ist leer.',notG:'Das ist keine Bewertungsdatei.',readErr:'Datei konnte nicht gelesen werden: {0}',dup:'Doppelte Aufgabe: {0}',dupGen:'Aufgaben existieren bereits: {0}'}
 };
-const KEY='grades.v1',LKEY='grades.lang';
-const DEF={name:'',items:[],hw:{max:0,bonus:10},fail:45,exc:95,cap:94};
+const OLD='grades.v1',PFX='grades.exam.',LKEY='grades.lang';let cur=null;
+const DEF={name:'',full:null,items:[],hw:{max:0,bonus:10},fail:45,exc:95,cap:94};
 let cfg=JSON.parse(JSON.stringify(DEF)),S=[],pend=null,lang='ru';
 const $=id=>document.getElementById(id);
 const t=(k,...a)=>{let s=(T[lang]&&T[lang][k])??T.en[k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
@@ -194,9 +217,19 @@ const fmt=x=>dec(String(Math.round(x*100)/100));
 const fmt1=x=>dec(String(Math.round(x*10)/10));
 const nrm=s=>String(s??'').toLowerCase().replace(/[\s._\-]/g,'');
 const safe=s=>String(s||'exam').replace(/[\\/:*?"<>|]+/g,'_');
+const fold=x=>String(x||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
+function filter(){
+  const q=fold($('q').value).trim(),tok=q.split(/\s+/).filter(Boolean);let n=0;
+  [...$('sB').children].forEach((tr,i)=>{const s=S[i];if(!s)return;const hay=' '+fold(s.name).replace(/[^a-z0-9а-яё]+/g,' ');
+    const ok=tok.every(w=>/^\d+$/.test(w)?String(s.mid||'').includes(w):hay.includes(' '+w)||(w.length>=3&&hay.includes(w)));
+    tr.hidden=!ok;if(ok)n++});
+  $('qInfo').textContent=tok.length?t('qInfo',n,S.length):'';
+}
 const mcKey=it=>String(it.key||'').toUpperCase().replace(/[\s,;]/g,'');
 const itemMax=it=>it.type==='mc'?mcKey(it).length*(Number(it.pc)||0):(Number(it.max)||0);
 const maxOf=()=>cfg.items.filter(x=>!x.bonus).reduce((a,x)=>a+itemMax(x),0);
+const totalOf=()=>cfg.items.reduce((a,x)=>a+itemMax(x),0);
+const fullOf=()=>{const f=numv(cfg.full);return f!==null&&f>0?f:maxOf()};
 
 function score(it,raw){
   if(raw===undefined||raw===null||String(raw).trim()==='')return null;
@@ -215,7 +248,7 @@ function calc(s){
     const r=score(it,s.sc?.[it.id]);if(!r||r.v===null)continue;
     got+=r.v;if(r.v>itemMax(it)||(r.len&&r.len>r.n))over.push(it.id);if(r.n)mc[it.id]=r;
   }
-  const mx=maxOf(),ep=mx>0?got/mx*100:0,fail=ep<cfg.fail;
+  const mx=fullOf(),ep=mx>0?got/mx*100:0,fail=ep<cfg.fail;
   const hwv=numv(s.hw),hwp=cfg.hw.max>0&&hwv!==null?hwv/cfg.hw.max*100:0;
   const bonus=fail?0:hwp/100*cfg.hw.bonus;
   let fin=ep+bonus,capped=false;
@@ -224,11 +257,17 @@ function calc(s){
   return {got,ep,bonus,fin,fail,ovr,over,mc,capped};
 }
 const status=r=>r.ovr!==null?t('stMan'):r.fail?t('stFail'):r.capped?t('stCap'):'';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}}
+function save(){if(!cur)return;try{localStorage.setItem(PFX+cur,JSON.stringify({cfg,S,ts:Date.now()}))}catch(e){}}
+function exams(){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PFX)){let v={};try{v=JSON.parse(localStorage.getItem(k))||{}}catch(e){}o.push({id:k.slice(PFX.length),name:v.cfg&&v.cfg.name||'',ts:v.ts||0})}}}catch(e){}return o.sort((a,b)=>b.ts-a.ts)}
+function fillSel(){const L=exams();if(cur&&!L.some(x=>x.id===cur))L.unshift({id:cur,name:cfg.name});$('exSel').innerHTML=L.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name||t('untitled'))}</option>`).join('')}
+function openExam(id){let v=null;try{v=JSON.parse(localStorage.getItem(PFX+id)||'null')}catch(e){}if(!v)return false;cur=id;cfg=fixCfg(v.cfg);S=v.S||[];pend=null;$('pendBox').hidden=true;setHash(id);render();fillSel();return true}
+function newExam(c,st){cur='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);cfg=fixCfg(c);S=st||[];pend=null;$('pendBox').hidden=true;setHash(cur);render();fillSel()}
+function setHash(id){try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){}}
+const isEmpty=()=>!S.length&&!cfg.items.length
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 function kpi(){
-  const mx=maxOf(),p=' '+t('pts');
+  const mx=fullOf(),p=' '+t('pts');
   $('kMax').textContent=fmt(mx)+p;
   $('kFp').textContent=fmt(cfg.fail);$('kFail').textContent=fmt(mx*cfg.fail/100)+p;
   $('kEp').textContent=fmt(cfg.exc);$('kExc').textContent=fmt(mx*cfg.exc/100)+p;
@@ -271,17 +310,20 @@ function recalc(i){
   tr.querySelectorAll('[data-m]').forEach(sp=>{const m=r.mc[sp.dataset.m];sp.textContent=m?`${m.c}/${m.n} ✓ · ${fmt(score(cfg.items.find(x=>x.id===sp.dataset.m),S[i].sc[sp.dataset.m]).v)} ${t('pts')}`:''});
 }
 function render(){
-  $('cname').value=cfg.name;$('cname').placeholder=t('exam');
+  $('cname').value=cfg.name;$('cname').placeholder=t('untitled');
+  $('full').value=cfg.full??'';$('full').placeholder=fmt(maxOf());$('fullInfo').textContent=t('fullInfo',fmt(totalOf()),fmt(totalOf()-maxOf()),fmt(maxOf()));
   $('hwMax').value=cfg.hw.max;$('hwBonus').value=cfg.hw.bonus;$('fail').value=cfg.fail;$('exc').value=cfg.exc;$('cap').value=cfg.cap;
   $('cfgB').innerHTML=cfg.items.map(cfgRow).join('')||`<tr><td class="note" colspan="8">${t('noItems')}</td></tr>`;
   const ih=cfg.items.map(it=>`<th class="r">${esc(it.id)||'?'}${it.bonus?` <span class="tag">${t('bonusTag')}</span>`:''}<br><span class="tag">${it.type==='mc'?'MC · ':''}${t('max')} ${fmt(itemMax(it))}</span></th>`).join('');
   $('sT').innerHTML=`<thead><tr><th>${t('hNo')}</th><th data-s="name">${t('hName')}</th><th data-s="mid">${t('hMid')}</th>${ih}<th class="r">${t('hHw')}<br><span class="tag">${t('max')} ${fmt(cfg.hw.max||0)}</span></th><th class="r">${t('hGot')}</th><th class="r">${t('hEp')}</th><th class="r">${t('hBon')}</th><th class="r" data-s="fin">${t('hFin')}</th><th class="r">${t('hOvr')}</th><th>${t('hSt')}</th><th>${t('hNote')}</th><th></th></tr></thead><tbody id="sB">${S.map(rowHTML).join('')}</tbody>`;
-  S.forEach((_,i)=>recalc(i));kpi();save();
+  S.forEach((_,i)=>recalc(i));kpi();save();filter();
+  const o=$('exSel').querySelector(`option[value="${CSS.escape(cur||'')}"]`);if(o)o.textContent=cfg.name||t('untitled');
 }
 function setLang(l){
   lang=T[l]?l:'ru';try{localStorage.setItem(LKEY,lang)}catch(e){}
   document.documentElement.lang=lang;document.title=t('title');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  $('q').placeholder=t('q');
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   render();
   if(pend)showMap(pend.orig);
@@ -321,12 +363,20 @@ $('cfgB').addEventListener('click',e=>{
   if(!confirm(t('delItem',old)))return;
   cfg.items.splice(i,1);for(const s of S)if(s.sc)delete s.sc[old];render();
 });
-$('cname').addEventListener('change',e=>{cfg.name=e.target.value;render()});
+$('cname').addEventListener('input',e=>{cfg.name=e.target.value;save();const o=$('exSel').querySelector(`option[value="${CSS.escape(cur||'')}"]`);if(o)o.textContent=cfg.name||t('untitled')});
+$('full').addEventListener('change',e=>{cfg.full=numv(e.target.value);render()});
 $('hwMax').addEventListener('change',e=>{cfg.hw.max=numv(e.target.value)??0;render()});
 $('hwBonus').addEventListener('change',e=>{cfg.hw.bonus=numv(e.target.value)??0;render()});
 for(const k of ['fail','exc','cap'])$(k).addEventListener('change',e=>{cfg[k]=numv(e.target.value)??0;render()});
 
 // ---- students
+$('q').addEventListener('input',filter);
+$('q').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();const tr=[...$('sB').children].find(r=>!r.hidden);if(!tr)return;
+    const inp=tr.querySelector('input[data-k]')||tr.querySelector('[data-f=hw]');inp.focus();inp.select&&inp.select();tr.scrollIntoView({block:'center'})}
+  if(e.key==='Escape'){$('q').value='';filter()}
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&!e.shiftKey){e.preventDefault();$('q').focus();$('q').select()}});
 $('sT').addEventListener('input',e=>{
   const el=e.target,tr=el.closest('tr[data-i]');if(!tr)return;
   const i=+tr.dataset.i,s=S[i];s.sc=s.sc||{};
@@ -338,7 +388,7 @@ $('sT').addEventListener('input',e=>{
 $('sT').addEventListener('click',e=>{
   const th=e.target.closest('th[data-s]');
   if(th){const k=th.dataset.s,c=new Intl.Collator(lang);
-    if(k==='fin')S.sort((a,b)=>calc(b).fin-calc(a).fin);else S.sort((a,b)=>c.compare(String(a[k]||''),String(b[k]||'')));
+    if(k==='fin')S.sort((a,b)=>calc(b).fin-calc(a).fin);else if(k==='name')S.sort((a,b)=>c.compare(a.ln||a.name||'',b.ln||b.name||'')||c.compare(a.name||'',b.name||''));else S.sort((a,b)=>c.compare(String(a[k]||''),String(b[k]||'')));
     render();return}
   const b=e.target.closest('button[data-del]');if(!b)return;
   const i=+b.dataset.del;if(confirm(t('delRow',S[i].name||S[i].mid||('#'+(i+1))))){S.splice(i,1);render()}
@@ -414,11 +464,11 @@ function applyImport(mode){
   for(const r of pend.data){
     const g=j=>j<0?'':String(r[j]??'').trim();
     const l=g(cL),f=g(cF),mid=g(cM).replace(/\.0+$/,'').replace(/\s/g,'');
-    const name=l&&f?`${l}, ${f}`:(l||f);
+    const name=l&&f?`${f} ${l}`:(l||f);
     if(!name&&!mid)continue;
     const sc={};cfg.items.forEach((it,j)=>{const v=g(col('i'+j));if(v!=='')sc[it.id]=it.type==='mc'?v.toUpperCase():numv(v)});
     const note=[g(cN),g(cX)?t('mEx')+': '+g(cX):''].filter(Boolean).join('; ');
-    out.push({name,mid,sc,hw:numv(g(cH)),ovr:null,note});
+    out.push({name,ln:l&&f?l:'',mid,sc,hw:numv(g(cH)),ovr:null,note});
   }
   if(pend.course&&!cfg.name.trim())cfg.name=pend.course;
   if(mode==='replace')S=out;
@@ -442,10 +492,8 @@ $('fileJ').addEventListener('change',e=>{
   rd.onload=()=>{try{
     const o=JSON.parse(rd.result);
     if(o.format!=='exam-grades'||!o.config)throw new Error(t('notG'));
-    if(S.length&&!confirm(t('replaceJ')))return;
-    cfg=fixCfg(o.config);
-    S=(o.students||[]).map(s=>({name:s.name||'',mid:String(s.mid??''),sc:s.sc||{},hw:s.hw??null,ovr:s.ovr??null,note:s.note||''}));
-    render();
+    const st=(o.students||[]).map(s=>({name:s.name||'',ln:s.ln||'',mid:String(s.mid??''),sc:s.sc||{},hw:s.hw??null,ovr:s.ovr??null,note:s.note||''}));
+    if(isEmpty()){cfg=fixCfg(o.config);S=st;render();fillSel()}else newExam(o.config,st);
   }catch(err){alert(t('readErr',err.message))}};
   rd.readAsText(f);
 });
@@ -478,9 +526,18 @@ $('csv').addEventListener('click',()=>{
 });
 
 // ---- start
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.cfg){cfg=fixCfg(v.cfg);S=v.S||[]}}catch(e){}
 let l0='ru';try{l0=localStorage.getItem(LKEY)||'ru'}catch(e){}
-setLang(l0);
+lang=T[l0]?l0:'ru';
+try{const v=JSON.parse(localStorage.getItem(OLD)||'null');if(v&&v.cfg){localStorage.setItem(PFX+'e0',JSON.stringify({cfg:v.cfg,S:v.S||[],ts:Date.now()}));localStorage.removeItem(OLD)}}catch(e){}
+{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}const L=exams();
+ if(h==='new')newExam();else if(!(h&&openExam(h))&&!(L.length&&openExam(L[0].id)))newExam()}
+setLang(lang);
+$('exSel').addEventListener('change',e=>openExam(e.target.value));
+$('exNew').addEventListener('click',()=>newExam());
+$('exTab').addEventListener('click',()=>{const a=document.createElement('a');a.href=location.href.split('#')[0]+'#new';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
+$('exDel').addEventListener('click',()=>{if(!confirm(t('delEx',cfg.name||t('untitled'))))return;try{localStorage.removeItem(PFX+cur)}catch(e){}cur=null;const L=exams();if(!(L.length&&openExam(L[0].id)))newExam()});
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==cur&&!openExam(h)&&h==='new')newExam()});
+addEventListener('storage',e=>{if(e.key&&e.key.startsWith(PFX))fillSel()});
 }
 </script>
 </body>
